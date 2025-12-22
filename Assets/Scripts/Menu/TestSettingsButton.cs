@@ -34,7 +34,7 @@ public class TestSettingsButton : MonoBehaviour
 
     void OnButtonClick()
     {
-        animalController.initialPopulationPerSex = 2;
+        animalController.initialPopulationPerSex = 1;
         animalController.initialCarnivorePopulationPerSex = 0;
         plantController.initialPopulation = 20;
         environmentController.worldBorder = 50f;

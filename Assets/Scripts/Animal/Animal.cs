@@ -1,6 +1,7 @@
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.Tilemaps;
 
 public class Animal : MonoBehaviour
 {
@@ -76,6 +77,8 @@ public class Animal : MonoBehaviour
 
     //==============================
 
+    Tilemap tilemap;
+
     AnimalController animalController;
     
     void Awake(){
@@ -88,6 +91,7 @@ public class Animal : MonoBehaviour
         inputsToNN = new float[12];
 
         animalController = GameObject.Find("AnimalController").GetComponent<AnimalController>();
+        tilemap = GameObject.Find("Tilemap").GetComponent<Tilemap>();
 
         baseStatValue = animalController.baseStatValue;
 
@@ -653,6 +657,15 @@ public class Animal : MonoBehaviour
         if(mover.getState() == States.FLEE || mover.getState() == States.HUNT){
             newSpeed *= statsMod.accelerationMod + 1.0f;
             //Debug.Log("Old:" + speed + " new:" + newSpeed);
+        }
+        Vector3Int cell = tilemap.WorldToCell(transform.position);
+        TileBase tile = tilemap.GetTile(cell);
+       // Debug.Log("Check tile: " + (tile is SurfaceTile) + " " + gameObject.name + " " + (int)(transform.position.x) + " " + (int)(transform.position.y));
+
+        if(tile is SurfaceTile sTile && sTile.type == SurfaceTile.SurfaceType.DIRT && newSpeed > 2f)
+        {
+            newSpeed *= 0.75f;
+      //      Debug.Log(newSpeed + " newSpeed  " + gameObject.name + " " + (int)(transform.position.x) + " " + (int)(transform.position.y) );
         }
 
         mover.SetSpeed(newSpeed);

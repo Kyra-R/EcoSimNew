@@ -1,6 +1,7 @@
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.Tilemaps;
 
 public class PlantController : MonoBehaviour
 {
@@ -24,6 +25,8 @@ public class PlantController : MonoBehaviour
     public int counter = 0;
 
     public int maxPopulation = 3000;
+
+    public Tilemap tilemap;
 
     public EnvironmentController environmentController;
     public void Start()
@@ -61,14 +64,36 @@ public class PlantController : MonoBehaviour
         }
     }
 
+
+    private bool isOnRock(Vector2 pos)
+    {
+        Vector3Int cellPosition = tilemap.WorldToCell(new Vector3(pos.x, pos.y, 0f));
+        TileBase tile = tilemap.GetTile(cellPosition);
+        if (tile != null && tile is SurfaceTile sTile)
+        {
+            if (sTile.type == SurfaceTile.SurfaceType.ROCK)
+                return true;
+            
+            return false;
+    
+        } else {
+            return false;
+        }
+
+    }
+
     private void TryInstantiate()
     {
         Vector2 pos = UtilityAdditions.RandomPointInAnnulus(Vector2.zero, 0f, environmentController.worldBorder);
         for(int i = 0; i < 5; i++){
             //if(Physics2D.OverlapCircleAll(pos, 4f, LayerMask.GetMask("Plant", "Watersource")).Length == 0){
+            if(Physics2D.OverlapCircleAll(pos, 2f, LayerMask.GetMask("RockSurface")).Length != 0)
+            Debug.Log("OVERLAPS");
 
             if(Physics2D.OverlapCircleAll(pos, 4f, LayerMask.GetMask("Plant")).Length == 0 && //LayerMask.GetMask("Plant", "Watersource")
-            Physics2D.OverlapCircleAll(pos, 2f, LayerMask.GetMask("Watersource")).Length == 0){
+            Physics2D.OverlapCircleAll(pos, 2f, LayerMask.GetMask("Watersource")).Length == 0 &&
+            !isOnRock(pos))
+            {
                 GameObject first;
                 first = Instantiate(plantPrefab, pos, Quaternion.identity);
                 first.name = "FirstGenPlant";
@@ -205,7 +230,7 @@ public class PlantController : MonoBehaviour
 
 
     public void InstantiateSeed(Vector2 pos, string name, int gen, PlantDNAstats a, PlantDNAstats b){ //TODO
-        if(population.Count >= maxPopulation)
+        if(population.Count >= maxPopulation || isOnRock(pos))
             return;
             
         GameObject seed = Instantiate(seedPrefab, pos, Quaternion.identity);

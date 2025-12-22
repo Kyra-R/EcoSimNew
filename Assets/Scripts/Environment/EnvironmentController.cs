@@ -1,6 +1,7 @@
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.Tilemaps;
 
 public class EnvironmentController : MonoBehaviour //TODO: add randomize watersouce
 {
@@ -42,6 +43,8 @@ public class EnvironmentController : MonoBehaviour //TODO: add randomize waterso
     public int amountOfWatersources = 0;
 
     bool simulationActive = false;
+
+    public TilemapsService tilemapsService;
     
 
     void Awake()
@@ -83,6 +86,7 @@ public class EnvironmentController : MonoBehaviour //TODO: add randomize waterso
     void Start()
     {
         ChangeWorldBorder();
+        //tilemapsService = GameObject.Find("TilemapsService").GetComponent<TilemapsService>();
     }
 
     public void FromNewGame(){
@@ -96,12 +100,14 @@ public class EnvironmentController : MonoBehaviour //TODO: add randomize waterso
         for(int i = 0; i < amountOfWatersources; i++){
             TryInstantiate(size);
         }
+        tilemapsService.GeneratePerlinRocks(worldBorder);
         waterBar.GetComponent<WaterBar>().UpdateLevel(waterAmount);
 
         simulationActive = true;
         
         waterBar.SetActive(true);
         weatherPicture.SetActive(true);
+
     }
 
     void TryInstantiate(Vector2 size)
@@ -119,6 +125,38 @@ public class EnvironmentController : MonoBehaviour //TODO: add randomize waterso
             }
         }
     }
+
+
+    /*public Tilemap tilemap;
+    public TileBase rockTile;
+    public int radius = 100; // в ячейках
+    public float scale = 0.05f;
+    public float threshold = 0.7f; // чем выше — меньше камней
+
+    public float innerRadius = 20f;
+
+    void GeneratePerlinRocks(){
+        tilemap.ClearAllTiles();
+
+        if(innerRadius > worldBorder)
+        {
+            innerRadius = worldBorder;
+        }
+
+        for (int x = -radius; x <= radius; x++){
+            for (int y = -radius; y <= radius; y++){
+                Vector3Int cell = new Vector3Int(x,y,0);
+                Vector3 worldPos = tilemap.CellToWorld(cell) + new Vector3(0.5f,0.5f,0); 
+                if (worldPos.magnitude > innerRadius) continue; 
+
+                float n = Mathf.PerlinNoise((x + 1000)*scale, (y + 1000)*scale);
+                if (n > threshold){
+                    tilemap.SetTile(cell, rockTile);
+                }
+            }
+        }
+        
+    }*/
 
 
     public EnvironmentSaveData ToData()

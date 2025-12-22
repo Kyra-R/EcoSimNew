@@ -327,7 +327,7 @@ public class Plant : MonoBehaviour
                 Destroy(fruit);
             }
 
-            Debug.Log("DIED health " + originalHealth);
+//            Debug.Log("DIED health " + originalHealth);
             Destroy(this.gameObject);
             return;
         }
@@ -359,7 +359,7 @@ public class Plant : MonoBehaviour
         if(energy > seedEnergyCost){
             AlterEnergy(seedEnergyCost, false);
 //            Debug.Log("Reproduction-----------------");
-            Vector2 seedPosition = UtilityAdditions.RandomPointInAnnulus(this.transform.position, rootRadius, seedDispersionRadius); 
+            Vector2 seedPosition = UtilityAdditions.RandomPointInAnnulus(this.transform.position, rootRadius / 2, seedDispersionRadius); 
             //instead of root radius, transform size height GetComponent<RectTransform>().sizeDelta.y
            // if(Mathf.Abs(seedPosition.x) < environmentController.worldBorder && 
            // Mathf.Abs(seedPosition.y) < environmentController.worldBorder &&
