@@ -662,7 +662,7 @@ public class Animal : MonoBehaviour
         TileBase tile = tilemap.GetTile(cell);
        // Debug.Log("Check tile: " + (tile is SurfaceTile) + " " + gameObject.name + " " + (int)(transform.position.x) + " " + (int)(transform.position.y));
 
-        if(tile is SurfaceTile sTile && sTile.type == SurfaceTile.SurfaceType.DIRT && newSpeed > 2f)
+        if(tile is SurfaceTile sTile && sTile.type == SurfaceType.DIRT && newSpeed > 2f)
         {
             newSpeed *= 0.75f;
       //      Debug.Log(newSpeed + " newSpeed  " + gameObject.name + " " + (int)(transform.position.x) + " " + (int)(transform.position.y) );

@@ -6,7 +6,7 @@ using UnityEngine.Tilemaps;
 [CreateAssetMenu(fileName = "New Surface Tile", menuName = "Tiles/Surface Tile")]
 public class SurfaceTile : Tile
 {
-    public enum SurfaceType
+    /*public enum SurfaceType
     {
         DIRT,
 
@@ -14,7 +14,7 @@ public class SurfaceTile : Tile
         GRASS,
         WATER,
         ROCK,
-    }
+    }*/
 
 
     public enum PositionType

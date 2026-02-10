@@ -28,6 +28,8 @@ public class PlantController : MonoBehaviour
 
     public Tilemap tilemap;
 
+    public Tilemap soilTypeTilemap;
+
     public EnvironmentController environmentController;
     public void Start()
     {
@@ -71,13 +73,26 @@ public class PlantController : MonoBehaviour
         TileBase tile = tilemap.GetTile(cellPosition);
         if (tile != null && tile is SurfaceTile sTile)
         {
-            if (sTile.type == SurfaceTile.SurfaceType.ROCK)
+            if (sTile.type == SurfaceType.ROCK)
                 return true;
             
             return false;
     
         } else {
             return false;
+        }
+
+    }
+
+    private SurfaceType checkSoilType(Vector2 pos)
+    {
+        Vector3Int cellPosition = soilTypeTilemap.WorldToCell(new Vector3(pos.x, pos.y, 0f));
+        TileBase tile = soilTypeTilemap.GetTile(cellPosition);
+        if (tile != null && tile is SurfaceTile sTile)
+        {
+            return sTile.type;
+        } else {
+            return SurfaceType.BASE;
         }
 
     }
@@ -97,8 +112,10 @@ public class PlantController : MonoBehaviour
                 GameObject first;
                 first = Instantiate(plantPrefab, pos, Quaternion.identity);
                 first.name = "FirstGenPlant";
+                //first.GetComponent<Plant>().surface = checkSoilType(pos);
                 first.GetComponent<Plant>().age = first.GetComponent<PlantDNAstats>().GetMaxAge() / 50 + Random.Range(-first.GetComponent<PlantDNAstats>().GetMaxAge() / 75.0f, first.GetComponent<PlantDNAstats>().GetMaxAge() / 5.0f);
                 first.GetComponent<Plant>().biomass = baseStatValue;
+                first.GetComponent<PlantVisual>().ApplyVisual(checkSoilType(pos));
                 //first.GetComponent<SpriteRenderer>().color = new Color(1f, 0, 0);
                 population.Add(first);
                 updateQueue.Add(first);
@@ -254,6 +271,9 @@ public class PlantController : MonoBehaviour
         counter += 1;
         offspring.name = counter + "Plant" + gen;
         offspring.GetComponent<Plant>().generation = gen; 
+        //offspring.GetComponent<Plant>().surface = checkSoilType(pos);
+
+        offspring.GetComponent<PlantVisual>().ApplyVisual(checkSoilType(pos));
 
         //DNAstats creatureDNA = offspring.GetComponent<DNAstats>();
         offspring.GetComponent<PlantDNAstats>().Copy(seedDNA);

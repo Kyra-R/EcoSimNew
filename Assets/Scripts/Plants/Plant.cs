@@ -29,6 +29,8 @@ public class Plant : MonoBehaviour
 
     public float rootRadius = 6f; //radius affects waterdrain //++++++
 
+    //public SurfaceType surface = SurfaceType.BASE;
+
     //==============================misc
 
     public float age = 0;

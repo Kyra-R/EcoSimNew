@@ -13,6 +13,7 @@ GameObject:
   - component: {fileID: 9091764139933023844}
   - component: {fileID: 4672924605457266754}
   - component: {fileID: 4593062160367806654}
+  - component: {fileID: -8384104852644229006}
   - component: {fileID: 7536934288737914298}
   m_Layer: 9
   m_Name: Plant
@@ -155,6 +156,7 @@ MonoBehaviour:
   maxBiomass: 0
   energy: 0
   rootRadius: 6
+  surface: 5
   age: 0
   generation: 0
   seedEnergyCost: 10
@@ -169,6 +171,22 @@ MonoBehaviour:
     serializedVersion: 2
     m_Bits: 64
   state: 0
+--- !u!114 &-8384104852644229006
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6651367018104984921}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 923eee1eaa9cbf6489900fbd549d80ea, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  normalSprite: {fileID: 21300000, guid: 3e164dbce83c9354bad7eeb27235a1e4, type: 3}
+  biomeSprites:
+  - {fileID: 21300000, guid: a8f0240bc56c79b40ab0a07ae262dacf, type: 3}
+  - {fileID: 21300000, guid: 19100305acd31d343b4c5d3c714d7492, type: 3}
 --- !u!61 &7536934288737914298
 BoxCollider2D:
   m_ObjectHideFlags: 0

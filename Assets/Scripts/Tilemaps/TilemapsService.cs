@@ -8,6 +8,8 @@ public class TilemapsService : MonoBehaviour
 {
     public Tilemap tilemap;
 
+    public Tilemap overlayTilemap;
+
      public TileBase rockTileCenter;
 
      public TileBase rockTileLone;
@@ -34,7 +36,7 @@ public class TilemapsService : MonoBehaviour
     public int radius = 100; // в ячейках
     public float scale = 0.05f;
     public float dirtScale = 0.02f;
-    public float threshold = 0.7f; // чем выше — меньше камней
+    public float threshold = 0.6f; // чем выше — меньше камней
 
     public int randModifier = 1000;
     public int randModifierDirt = 200;
@@ -42,7 +44,7 @@ public class TilemapsService : MonoBehaviour
 
     //public float innerRadius = 20f;
 
-    public float biomeThreshold = 0.4f;
+    public float biomeThreshold = 0.2f;
     public int randBiomeModifier = 1500;
 
     public float biomeScale = 0.01f;
@@ -50,14 +52,17 @@ public class TilemapsService : MonoBehaviour
     public TileBase ChooseBiomeAndTerrain(float warmth, float level){
         int type = 0;
         if(level > threshold){
-            type = 0; 
+            //type = 0; 
+            type = 0;
         } 
-        else if (level > threshold - 0.1f) //base
+        else if (level > threshold - 0.15f) //base
         {
             type = 2;
         } 
         else if(level > threshold - 0.4f) //dirt
         {
+            type = 3;
+        } else {
             type = 3;
         }
 
@@ -84,8 +89,60 @@ public class TilemapsService : MonoBehaviour
         return testBiomes;
     }
 
+
+    public TileBase ChooseSoil(float warmth, float level){
+        int type = 2;
+        if (level > threshold - 0.15f) //base
+        {
+            type = 2;
+        } 
+        else {
+            type = 3;
+        }
+
+        if(warmth > biomeThreshold && type != 0 && biomesOn){
+            type--;
+        }
+
+        if(type == 1)
+        {
+            return dryLandTileCenter; //
+        } else
+        if(type == 2)
+        {
+            return null; //do base later
+        } else
+        if(type == 3)
+        {
+            return dirtTileCenter;
+        }
+        return testBiomes;
+    }
+
+    public TileBase ChooseTerrain(float level){
+        int type = 2;
+        if (level > threshold) //rock
+        {
+            type = 1;
+        } 
+        else {
+            type = 2;
+        }
+
+        if(type == 1)
+        {
+            return rockTileCenter; //
+        } else
+        if(type == 2)
+        {
+            return null; //do base later
+        }
+        return testBiomes;
+    }
+
     public void GeneratePerlinRocks(float worldBorder){
         tilemap.ClearAllTiles();
+        overlayTilemap.ClearAllTiles();
 
         if(radius > worldBorder)
         {
@@ -104,63 +161,29 @@ public class TilemapsService : MonoBehaviour
 
                 float biomeNoise =  Mathf.PerlinNoise((x + randBiomeModifier)*biomeScale, (y + randBiomeModifier)*biomeScale);
 
-                if(ChooseBiomeAndTerrain(biomeNoise, combined) != null){
+                /*if(ChooseBiomeAndTerrain(biomeNoise, combined) != null){
                     tilemap.SetTile(cell, ChooseBiomeAndTerrain(biomeNoise, combined));
+                }*/
+
+                if(ChooseSoil(biomeNoise, combined) != null){
+                    tilemap.SetTile(cell, ChooseSoil(biomeNoise, combined));
                 }
-        
-        /*  
-                //if(biomeNoise <= biomeThreshold){
 
-                    if (combined > threshold) //this part through ChooseBiomeAndTerrain instead!
-                    {
-                        tilemap.SetTile(cell, rockTileCenter); 
-                    } else if (combined > threshold - 0.1f) //orig 0.1f
-                    {
-
-                    } else if(combined > threshold - 0.4f)
-                    {
-                        tilemap.SetTile(cell, dirtTileCenter); //instead do function like ChooseCorrectLandDrynessTile
-                    }
-
-                //} else {
-                if(biomesOn && biomeNoise > biomeThreshold)
-                {
-                    tilemap.SetTile(cell, testBiomes);
+                if(ChooseTerrain(combined) != null){
+                    overlayTilemap.SetTile(cell, ChooseTerrain(combined));
                 }
-                //}
 
-            */
-
-
-                
-                // else if (n > threshold - 0.05){
-                //    tilemap.SetTile(cell, edgeRockTile);
-                //}
             }
         }
 
-        /*for (int x = -radius; x <= radius; x++){
-            for (int y = -radius; y <= radius; y++){
-                Vector3Int cell = new Vector3Int(x,y,0);
-                Vector3 worldPos = tilemap.CellToWorld(cell) + new Vector3(0.5f,0.5f,0); 
-                if (worldPos.magnitude > radius) continue; 
-
-                float n = Mathf.PerlinNoise((x + randModifier + 500)*scale, (y + randModifier + 500)*scale);
-                if (!IsRock(x, y) && n > threshold){
-                    tilemap.SetTile(cell, dirtTileCenter);
-                }// else if (n > threshold - 0.05){
-                //    tilemap.SetTile(cell, edgeRockTile);
-                //}
-            }
-        }*/
         PolishRockEdges();
         
     }
 
 
     bool IsRock(int x, int y){
-        TileBase tile = tilemap.GetTile(new Vector3Int(x, y, 0));
-        if (tile is SurfaceTile sTile && sTile.type == SurfaceTile.SurfaceType.ROCK){
+        TileBase tile = overlayTilemap.GetTile(new Vector3Int(x, y, 0));
+        if (tile is SurfaceTile sTile && sTile.type == SurfaceType.ROCK){
             return true;
         }
         return false;
@@ -178,7 +201,7 @@ public class TilemapsService : MonoBehaviour
                 Vector3Int cell = new Vector3Int(x, y, 0);
 
                 
-                TileBase current = tilemap.GetTile(cell);
+                TileBase current = overlayTilemap.GetTile(cell);
                 if (current != rockTileCenter) 
                     continue;
 
@@ -197,7 +220,7 @@ public class TilemapsService : MonoBehaviour
                 TileBase chosen = ChooseRockTile(hasN, hasS, hasE, hasW, hasNE, hasNW, hasSE, hasSW, cell);
 
                 
-                tilemap.SetTile(cell, chosen);
+                overlayTilemap.SetTile(cell, chosen);
             }
         }
     }
@@ -262,16 +285,16 @@ public class TilemapsService : MonoBehaviour
         int rand = Random.Range(0, 4);
         if (type == SurfaceTile.PositionType.EdgeN){
             if(rand == 0){
-                tilemap.SetTransformMatrix(cell, Matrix4x4.Rotate(Quaternion.Euler(0, 0, baseRotation)));
+                overlayTilemap.SetTransformMatrix(cell, Matrix4x4.Rotate(Quaternion.Euler(0, 0, baseRotation)));
                 return rockTileEdgeN;
             } else if(rand == 1){
-                tilemap.SetTransformMatrix(cell, Matrix4x4.Rotate(Quaternion.Euler(0, 0, 90 + baseRotation)));
+                overlayTilemap.SetTransformMatrix(cell, Matrix4x4.Rotate(Quaternion.Euler(0, 0, 90 + baseRotation)));
                 return rockTileEdgeE;
             } else  if(rand == 2){
-                tilemap.SetTransformMatrix(cell, Matrix4x4.Rotate(Quaternion.Euler(0, 0, 270 + baseRotation)));
+                overlayTilemap.SetTransformMatrix(cell, Matrix4x4.Rotate(Quaternion.Euler(0, 0, 270 + baseRotation)));
                 return rockTileEdgeW;
             } else {
-                tilemap.SetTransformMatrix(cell, Matrix4x4.Rotate(Quaternion.Euler(0, 0, 180 + baseRotation)));
+                overlayTilemap.SetTransformMatrix(cell, Matrix4x4.Rotate(Quaternion.Euler(0, 0, 180 + baseRotation)));
                 return rockTileEdgeS;
             }
         } 
@@ -279,16 +302,16 @@ public class TilemapsService : MonoBehaviour
 
         if (type == SurfaceTile.PositionType.EdgeNE){
             if(rand == 0){
-                tilemap.SetTransformMatrix(cell, Matrix4x4.Rotate(Quaternion.Euler(0, 0, baseRotation)));
+                overlayTilemap.SetTransformMatrix(cell, Matrix4x4.Rotate(Quaternion.Euler(0, 0, baseRotation)));
                 return rockTileCornerNE;
             } else if(rand == 1){
-                tilemap.SetTransformMatrix(cell, Matrix4x4.Rotate(Quaternion.Euler(0, 0, 270 + baseRotation)));
+                overlayTilemap.SetTransformMatrix(cell, Matrix4x4.Rotate(Quaternion.Euler(0, 0, 270 + baseRotation)));
                 return rockTileCornerNW;
             } else  if(rand == 2){
-                tilemap.SetTransformMatrix(cell, Matrix4x4.Rotate(Quaternion.Euler(0, 0, 90 + baseRotation)));
+                overlayTilemap.SetTransformMatrix(cell, Matrix4x4.Rotate(Quaternion.Euler(0, 0, 90 + baseRotation)));
                 return rockTileCornerSE;
             } else {
-                tilemap.SetTransformMatrix(cell, Matrix4x4.Rotate(Quaternion.Euler(0, 0, 180 + baseRotation)));
+                overlayTilemap.SetTransformMatrix(cell, Matrix4x4.Rotate(Quaternion.Euler(0, 0, 180 + baseRotation)));
                 return rockTileCornerSW;
             }
         }
